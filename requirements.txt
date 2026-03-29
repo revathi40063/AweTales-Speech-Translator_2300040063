@@ -1,0 +1,9 @@
+streamlit
+sounddevice
+numpy
+scipy
+librosa
+transformers
+torch
+gTTS
+deep-translator

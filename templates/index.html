@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Speech Translator</title>
+</head>
+
+<body style="background:#0f172a;color:white;text-align:center;font-family:sans-serif;">
+
+<h1>🎤 AI Speech Translator</h1>
+
+<h3>🎤 Record Audio</h3>
+<button onclick="startRecording()">▶ Start</button>
+<button onclick="stopRecording()">⏹ Stop</button>
+
+<form method="POST" enctype="multipart/form-data" id="form">
+    <input type="file" name="audio" id="audioInput" hidden>
+
+    <h3>🌍 Select Language</h3>
+    <select name="language">
+        <option value="te">Telugu</option>
+        <option value="hi">Hindi</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="en">English</option>
+    </select>
+
+    <br><br>
+    <button type="submit">🚀 Translate</button>
+</form>
+
+<hr>
+
+<h3>📝 Recognized Text</h3>
+<p>{{ text }}</p>
+
+<h3>🌍 Translated Text</h3>
+<p>{{ translated }}</p>
+
+{% if audio_file %}
+<h3>🔊 Output</h3>
+<audio controls>
+    <source src="{{ audio_file }}" type="audio/mpeg">
+</audio>
+{% endif %}
+
+<script>
+let mediaRecorder;
+let audioChunks = [];
+
+async function startRecording() {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream);
+
+    audioChunks = [];
+    mediaRecorder.start();
+
+    mediaRecorder.ondataavailable = event => {
+        audioChunks.push(event.data);
+    };
+
+    alert("Recording started 🎤");
+}
+
+function stopRecording() {
+    mediaRecorder.stop();
+
+    mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+        const file = new File([audioBlob], "record.wav");
+
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+
+        document.getElementById("audioInput").files = dataTransfer.files;
+
+        alert("Recording stopped ⏹ Now click Translate");
+    };
+}
+</script>
+
+</body>
+</html>
